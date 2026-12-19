@@ -1303,6 +1303,30 @@ class LocalEnvironment(BaseEnvironment):
         """Rewrite native/mixed Windows paths before quoting for Git Bash."""
         return _quote_bash_path(path)
 
+    def _wrap_command(self, command: str, cwd: str) -> str:
+        """Restore task identity after the persistent shell snapshot is sourced.
+
+        The subprocess env bridge runs before bash sources its snapshot. The
+        snapshot can contain a previous turn's identity, so reapply the same
+        ContextVar-authoritative values immediately before the user's command.
+        Ordinary shell exports remain persistent; session routing does not.
+        """
+        import shlex
+
+        from gateway.session_context import _VAR_MAP, session_context_engaged
+
+        live_env = {}
+        _inject_session_context_env(live_env)
+        restore = []
+        for name in _VAR_MAP:
+            if name in live_env:
+                restore.append(f"export {name}={shlex.quote(live_env[name])}")
+            elif session_context_engaged():
+                restore.append(f"unset {name}")
+        if restore:
+            command = "\n".join([*restore, command])
+        return super()._wrap_command(command, cwd)
+
     def _run_bash(self, cmd_string: str, *, login: bool = False,
                   timeout: int = 120,
                   stdin_data: str | None = None) -> subprocess.Popen:
