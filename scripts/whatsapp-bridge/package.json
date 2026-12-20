@@ -1,17 +1,18 @@
 {
   "name": "hermes-whatsapp-bridge",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "WhatsApp bridge for Hermes Agent using Baileys",
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node bridge.js"
+    "start": "node bridge.js",
+    "test": "node --test *.test.mjs"
   },
   "dependencies": {
-    "@whiskeysockets/baileys": "7.0.0-rc13",
-    "express": "^4.21.0",
+    "@whiskeysockets/baileys": "7.2.4",
+    "express": "^5.3.0",
     "qrcode-terminal": "^0.12.0",
-    "pino": "^9.0.0"
+    "pino": "^10.4.0"
   },
   "overrides": {
     "protobufjs": "^7.5.5"
