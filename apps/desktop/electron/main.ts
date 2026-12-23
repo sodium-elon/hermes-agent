@@ -11,6 +11,7 @@ import {
   app,
   BrowserWindow,
   clipboard,
+  ClipboardItem,
   dialog,
   net as electronNet,
   ipcMain,
@@ -37,6 +38,7 @@ import { waitForDashboardPortAnnouncement } from './backend-ready'
 import { shouldLatchBackendStartFailure } from './backend-start-failure'
 import { detectRemoteDisplay, isWindowsBinaryPathInWsl, isWslEnvironment } from './bootstrap-platform'
 import { runBootstrap } from './bootstrap-runner'
+import { readClipboardPng, writeClipboardPng, writeClipboardText } from './clipboard-transfer'
 import {
   authModeFromStatus,
   buildGatewayWsUrl,
@@ -4209,7 +4211,7 @@ async function copyImageFromUrl(rawUrl) {
     throw new Error('Could not read image')
   }
 
-  clipboard.writeImage(image)
+  await writeClipboardPng(clipboard, ClipboardItem, image.toPNG())
 }
 
 async function saveImageFromUrl(rawUrl) {
@@ -8114,11 +8116,7 @@ ipcMain.handle('hermes:selectPaths', async (_event, options: any = {}) => {
   return result.filePaths
 })
 
-ipcMain.handle('hermes:writeClipboard', (_event, text) => {
-  clipboard.writeText(String(text || ''))
-
-  return true
-})
+ipcMain.handle('hermes:writeClipboard', (_event, text) => writeClipboardText(clipboard, String(text || '')))
 
 ipcMain.handle('hermes:saveImageFromUrl', (_event, url) => saveImageFromUrl(String(url || '')))
 
@@ -8135,10 +8133,10 @@ ipcMain.handle('hermes:saveImageBuffer', async (_event, payload) => {
 })
 
 ipcMain.handle('hermes:saveClipboardImage', async () => {
-  const image = clipboard.readImage()
+  const image = await readClipboardPng(clipboard)
 
-  if (image && !image.isEmpty()) {
-    return writeComposerImage(image.toPNG(), '.png')
+  if (image && image.length > 0) {
+    return writeComposerImage(image, '.png')
   }
 
   // WSL2/WSLg doesn't bridge clipboard *images* from the Windows host to the

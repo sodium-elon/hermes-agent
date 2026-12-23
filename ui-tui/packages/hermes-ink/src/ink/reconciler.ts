@@ -347,6 +347,8 @@ const reconciler = createReconciler({
   },
   startSuspendingCommit(): void {},
   suspendInstance(): void {},
+  // React 19.3 asks every transition render; terminal hosts have no view transitions.
+  suspendOnActiveViewTransition(): void {},
   waitForCommitToBeReady(): null {
     return null
   },

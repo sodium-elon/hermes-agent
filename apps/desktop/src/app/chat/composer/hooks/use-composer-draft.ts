@@ -1,4 +1,4 @@
-import { useAui, useAuiState, useComposerRuntime } from '@assistant-ui/react'
+import { useAui, useAuiState } from '@assistant-ui/react'
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 
 import { SLASH_COMMAND_RE } from '@/lib/chat-runtime'
@@ -23,6 +23,8 @@ import { type InlineRefInput, insertInlineRefsIntoEditor } from '../inline-refs'
 import { composerPlainText, placeCaretEnd, renderComposerContents } from '../rich-editor'
 import { useComposerScope } from '../scope'
 import type { ChatBarProps } from '../types'
+
+import { subscribeComposerText } from './composer-subscription'
 
 interface UseComposerDraftArgs {
   activeQueueSessionKey: string | null
@@ -50,7 +52,7 @@ export function useComposerDraft({
   sessionId
 }: UseComposerDraftArgs) {
   const aui = useAui()
-  const composerRuntime = useComposerRuntime()
+
   // Which composer this is on the focus bus + which attachment set it owns.
   const { attachments: attachmentScope, target } = useComposerScope()
 
@@ -214,7 +216,7 @@ export function useComposerDraft({
   }, [setComposerText])
 
   // Imperative draft sync — the spine of the "work only when work is to be
-  // performed" model. Subscribing to the composer runtime directly (not
+  // performed" model. Subscribing to composer text through the client (not
   // `useAuiState(text)` + a `[draft]` effect) keeps per-keystroke text out of
   // React, so typing never re-renders the chrome. On each change we (1) mirror
   // text into draftRef, (2) repaint the editor only when the change came from
@@ -223,8 +225,7 @@ export function useComposerDraft({
   // Browsing history / editing a queued prompt suppress the stash so recalled
   // text never clobbers the draft.
   useEffect(() => {
-    const sync = () => {
-      const text = composerRuntime.getState().text
+    const sync = (text: string) => {
       draftRef.current = text
 
       const editor = editorRef.current
@@ -256,13 +257,13 @@ export function useComposerDraft({
       }, DRAFT_PERSIST_DEBOUNCE_MS)
     }
 
-    const unsubscribe = composerRuntime.subscribe(sync)
+    const unsubscribe = subscribeComposerText(aui, sync)
 
     return () => {
       unsubscribe()
       window.clearTimeout(draftPersistTimerRef.current)
     }
-  }, [composerRuntime, queueEditRef])
+  }, [aui, queueEditRef])
 
   const insertText = (text: string) => {
     const base = draftRef.current

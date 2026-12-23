@@ -19,15 +19,15 @@ import React, {
 } from "react";
 import { api, fetchJSON, authedFetch, buildWsUrl, buildWsAuthParam } from "@/lib/api";
 import { cn, timeAgo, isoTimeAgo } from "@/lib/utils";
-import { Badge } from "@nous-research/ui/ui/components/badge";
-import { Button } from "@nous-research/ui/ui/components/button";
-import { Checkbox } from "@nous-research/ui/ui/components/checkbox";
-import { Select, SelectOption } from "@nous-research/ui/ui/components/select";
-import { Card, CardHeader, CardTitle, CardContent } from "@nous-research/ui/ui/components/card";
-import { Input } from "@nous-research/ui/ui/components/input";
-import { Label } from "@nous-research/ui/ui/components/label";
-import { Separator } from "@nous-research/ui/ui/components/separator";
-import { Tabs, TabsList, TabsTrigger } from "@nous-research/ui/ui/components/tabs";
+import { Badge } from "@/components/ui-compat";
+import { Button } from "@/components/ui-compat";
+import { Checkbox } from "@nous-research/ui/ui/components/checkbox/index";
+import { Select, SelectOption } from "@nous-research/ui/ui/components/select/index";
+import { Card, CardHeader, CardTitle, CardContent } from "@nous-research/ui/ui/components/card/index";
+import { Input } from "@nous-research/ui/ui/components/input/index";
+import { Label } from "@nous-research/ui/ui/components/label/index";
+import { Separator } from "@nous-research/ui/ui/components/separator/index";
+import { Tabs, TabsList, TabsTrigger } from "@nous-research/ui/ui/components/tabs/index";
 import { useI18n } from "@/i18n";
 import { registerSlot, PluginSlot } from "./slots";
 

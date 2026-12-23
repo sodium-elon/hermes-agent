@@ -57,13 +57,7 @@ type Options = {
 }
 
 export type Operation =
-  | WriteOperation
-  | ClipOperation
-  | UnclipOperation
-  | BlitOperation
-  | ClearOperation
-  | NoSelectOperation
-  | ShiftOperation
+  WriteOperation | ClipOperation | UnclipOperation | BlitOperation | ClearOperation | NoSelectOperation | ShiftOperation
 
 type WriteOperation = {
   type: 'write'
@@ -581,7 +575,7 @@ export default class Output {
   }
 }
 
-function stylesEqual(a: AnsiCode[], b: AnsiCode[]): boolean {
+function stylesEqual(a: readonly AnsiCode[], b: readonly AnsiCode[]): boolean {
   if (a === b) {
     return true
   } // Reference equality fast path
@@ -622,7 +616,7 @@ function styledCharsWithGraphemeClustering(chars: StyledChar[], stylePool: Style
 
   const result: ClusteredChar[] = []
   const bufferChars: string[] = []
-  let bufferStyles: AnsiCode[] = chars[0]!.styles
+  let bufferStyles: readonly AnsiCode[] = chars[0]!.styles
 
   for (let i = 0; i < charCount; i++) {
     const char = chars[i]!
@@ -646,7 +640,7 @@ function styledCharsWithGraphemeClustering(chars: StyledChar[], stylePool: Style
   return result
 }
 
-function flushBuffer(buffer: string, styles: AnsiCode[], stylePool: StylePool, out: ClusteredChar[]): void {
+function flushBuffer(buffer: string, styles: readonly AnsiCode[], stylePool: StylePool, out: ClusteredChar[]): void {
   // Compute styleId + hyperlink ONCE for the whole style run.
   // Every grapheme in this buffer shares the same styles.
   //

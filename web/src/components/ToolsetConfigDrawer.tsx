@@ -8,13 +8,13 @@ import type {
   ToolsetProvider,
 } from "@/lib/api";
 import { useToast } from "@nous-research/ui/hooks/use-toast";
-import { Button } from "@nous-research/ui/ui/components/button";
-import { Input } from "@nous-research/ui/ui/components/input";
-import { Label } from "@nous-research/ui/ui/components/label";
-import { Badge } from "@nous-research/ui/ui/components/badge";
-import { Switch } from "@nous-research/ui/ui/components/switch";
-import { Spinner } from "@nous-research/ui/ui/components/spinner";
-import { Toast } from "@nous-research/ui/ui/components/toast";
+import { Button } from "@/components/ui-compat";
+import { Input } from "@nous-research/ui/ui/components/input/index";
+import { Label } from "@nous-research/ui/ui/components/label/index";
+import { Badge } from "@/components/ui-compat";
+import { Switch } from "@nous-research/ui/ui/components/switch/index";
+import { Spinner } from "@nous-research/ui/ui/components/spinner/index";
+import { Toast } from "@nous-research/ui/ui/components/toast/index";
 import { cn, themedBody } from "@/lib/utils";
 
 interface Props {

@@ -12,18 +12,18 @@ import type {
   MemoryProviderSetupResult,
   PluginsHubResponse,
 } from "@/lib/api";
-import { Button } from "@nous-research/ui/ui/components/button";
-import { Badge } from "@nous-research/ui/ui/components/badge";
-import { Select, SelectOption } from "@nous-research/ui/ui/components/select";
-import { Switch } from "@nous-research/ui/ui/components/switch";
-import { Spinner } from "@nous-research/ui/ui/components/spinner";
-import { CommandBlock, CopyButton } from "@nous-research/ui/ui/components/command-block";
-import { Card, CardContent, CardHeader, CardTitle } from "@nous-research/ui/ui/components/card";
-import { ConfirmDialog } from "@nous-research/ui/ui/components/confirm-dialog";
-import { Input } from "@nous-research/ui/ui/components/input";
-import { Label } from "@nous-research/ui/ui/components/label";
+import { Button } from "@/components/ui-compat";
+import { Badge } from "@/components/ui-compat";
+import { Select, SelectOption } from "@nous-research/ui/ui/components/select/index";
+import { Switch } from "@nous-research/ui/ui/components/switch/index";
+import { Spinner } from "@nous-research/ui/ui/components/spinner/index";
+import { CommandBlock, CopyButton } from "@nous-research/ui/ui/components/command-block/index";
+import { Card, CardContent, CardHeader, CardTitle } from "@nous-research/ui/ui/components/card/index";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { Input } from "@nous-research/ui/ui/components/input/index";
+import { Label } from "@nous-research/ui/ui/components/label/index";
 import { useToast } from "@nous-research/ui/hooks/use-toast";
-import { Toast } from "@nous-research/ui/ui/components/toast";
+import { Toast } from "@nous-research/ui/ui/components/toast/index";
 import { useI18n } from "@/i18n";
 import { PluginSlot } from "@/plugins";
 import { cn } from "@/lib/utils";

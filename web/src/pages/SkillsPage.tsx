@@ -43,22 +43,22 @@ import { useProfileScope } from "@/contexts/useProfileScope";
 import { ToolsetConfigDrawer } from "@/components/ToolsetConfigDrawer";
 import { SkillEditorDialog } from "@/components/SkillEditorDialog";
 import { useToast } from "@nous-research/ui/hooks/use-toast";
-import { Toast } from "@nous-research/ui/ui/components/toast";
-import { Card, CardContent, CardHeader, CardTitle } from "@nous-research/ui/ui/components/card";
-import { Badge } from "@nous-research/ui/ui/components/badge";
-import { Button } from "@nous-research/ui/ui/components/button";
-import { ListItem } from "@nous-research/ui/ui/components/list-item";
-import { Spinner } from "@nous-research/ui/ui/components/spinner";
-import { Switch } from "@nous-research/ui/ui/components/switch";
+import { Toast } from "@nous-research/ui/ui/components/toast/index";
+import { Card, CardContent, CardHeader, CardTitle } from "@nous-research/ui/ui/components/card/index";
+import { Badge } from "@/components/ui-compat";
+import { Button } from "@/components/ui-compat";
+import { ListItem } from "@nous-research/ui/ui/components/list-item/index";
+import { Spinner } from "@nous-research/ui/ui/components/spinner/index";
+import { Switch } from "@nous-research/ui/ui/components/switch/index";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@nous-research/ui/ui/components/dialog";
+} from "@nous-research/ui/ui/components/dialog/index";
 import { cn } from "@/lib/utils";
-import { Input } from "@nous-research/ui/ui/components/input";
+import { Input } from "@nous-research/ui/ui/components/input/index";
 import { useI18n } from "@/i18n";
 import { usePageHeader } from "@/contexts/usePageHeader";
 import { PluginSlot } from "@/plugins";

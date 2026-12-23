@@ -1,25 +1,10 @@
-# Dependabot configuration for hermes-agent.
-#
-# Deliberately scoped to github-actions only.
-#
-# We do NOT enable Dependabot for pip / npm / any source-dependency ecosystem
-# because we pin source dependencies exactly (uv.lock, package-lock.json) as
-# part of our supply-chain posture. Automatic version-bump PRs against those
-# pins would undermine the strategy — pins are moved deliberately, after
-# review, not on a schedule.
-#
-# github-actions is the exception: action pins (we use full commit SHAs per
-# supply-chain policy) must be updated when upstream actions publish
-# patches — usually themselves security fixes. Dependabot opens a PR with
-# the new SHA and release notes; we review and merge like any other PR.
-#
-# Security-update PRs for source dependencies (opened ONLY when a CVE is
-# published affecting a currently-pinned version) are enabled separately
-# via the repo's Dependabot security updates setting
-# (Settings → Code security → Dependabot → Dependabot security updates).
-# Those are CVE-only, not schedule-driven, and do not conflict with our
-# pinning strategy — they fire when a pinned version becomes known-bad,
-# which is exactly when we want to move the pin.
+# Free GitHub-native dependency coverage for this maintained fork.
+# Daily ncu owns JavaScript version maintenance: npm entries are security-only.
+# Python and immutable GitHub Action pins move only through reviewed bot PRs;
+# weekly minor/patch groups keep majors separate. Never auto-merge or activate
+# production from this configuration. Exact pins remain exact until reviewed.
+# Repository Dependabot alerts/security updates must also be enabled via settings;
+# a YAML file alone is not proof that the dependency graph/security scan works.
 
 version: 2
 updates:
@@ -42,3 +27,28 @@ updates:
         update-types:
           - "minor"
           - "patch"
+  - package-ecosystem: npm
+    directories:
+      - /
+      - /website
+      - /scripts/whatsapp-bridge
+      - /plugins/platforms/photon/sidecar
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      python-minor-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: pip
+    directory: /optional-skills/finance/dcf-model
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      python-minor-patch:
+        update-types: [minor, patch]

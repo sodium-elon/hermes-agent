@@ -2,10 +2,12 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type * as HermesApi from '@/hermes'
 import { queryClient } from '@/lib/query-client'
+
+import type { SkillsView as SkillsViewComponent } from './index'
 
 const getSkills = vi.fn()
 const getToolsets = vi.fn()
@@ -48,8 +50,16 @@ function toolset(overrides: Record<string, unknown> = {}) {
   }
 }
 
+let SkillsView: typeof SkillsViewComponent
+
+beforeAll(async () => {
+  // Load the application graph as suite setup, before any render can outlive a
+  // timed-out test and race the next test's DOM cleanup. Assertions keep their
+  // normal timeout; this does not relax the toggle or provider behavior checks.
+  SkillsView = (await import('./index')).SkillsView
+})
+
 async function renderSkills() {
-  const { SkillsView } = await import('./index')
   let result: ReturnType<typeof render>
   await act(async () => {
     result = render(

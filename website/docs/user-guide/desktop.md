@@ -8,7 +8,13 @@ description: "The native Hermes desktop app — a polished experience for chatti
 
 The Hermes desktop app is a native app built around the **same** agent you get from the CLI and the gateway — same config, same API keys, same sessions, same skills, same memory. It is not a separate product or a lightweight clone; it uses the same Hermes Agent core and settings, and drives it through a modern & thoughtfully designed UI. If you have used `hermes` in a terminal, everything you set up there is already here, and anything you do here shows up there.
 
-It runs on **macOS, Windows, and Linux**.
+It runs on **macOS, Windows, and Linux**. Desktop 1.0 and later require
+**macOS 13 (Ventura) or later** because the Electron 45 runtime no longer supports
+macOS 12 (Monterey). Windows and Linux remain supported; check the download's
+architecture before installing.
+
+This is a breaking desktop compatibility change, versioned separately from the
+Hermes source/CLI release. See [Electron's platform compatibility notes](https://www.electronjs.org/docs/latest/breaking-changes#planned-breaking-api-changes-440).
 
 :::tip Which interface is which?
 Hermes has several front ends that all talk to the same agent:

@@ -29,10 +29,12 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
-// Render the submenu inside an open menu/sub so its content (switches) mounts.
+// Render both controlled menus non-modally: opening a modal root and its portaled
+// submenu in the same commit makes Radix hide the submenu as an outside sibling.
+// This fixture tests preset/session routing, not modal focus management.
 function renderSubmenu(opts: { fastControl: FastControl; reasoning: boolean; requestGateway: () => Promise<unknown> }) {
   return render(
-    <DropdownMenu open>
+    <DropdownMenu modal={false} open>
       <DropdownMenuContent>
         <DropdownMenuSub open>
           <DropdownMenuSubTrigger>edit</DropdownMenuSubTrigger>
@@ -56,22 +58,22 @@ function renderSubmenu(opts: { fastControl: FastControl; reasoning: boolean; req
 // preset-only — the gateway's config.set falls back to global config when no
 // session matches, so it must not be called. (Caught in the second review.)
 describe('ModelEditSubmenu no-session guard', () => {
-  it('param fast: records the preset but skips the gateway without a session', () => {
+  it('param fast: records the preset but skips the gateway without a session', async () => {
     const requestGateway = vi.fn().mockResolvedValue({})
     renderSubmenu({ fastControl: { kind: 'param', on: false }, reasoning: false, requestGateway })
 
-    fireEvent.click(screen.getByRole('switch'))
+    fireEvent.click(await screen.findByRole('switch'))
 
     expect(getModelPreset('p1', 'm1').fast).toBe(true)
     expect(requestGateway).not.toHaveBeenCalled()
   })
 
-  it('reasoning: records the preset but skips the gateway without a session', () => {
+  it('reasoning: records the preset but skips the gateway without a session', async () => {
     const requestGateway = vi.fn().mockResolvedValue({})
     renderSubmenu({ fastControl: { kind: 'none' }, reasoning: true, requestGateway })
 
     // Thinking starts on (medium); toggling it off routes through patchReasoning.
-    fireEvent.click(screen.getByRole('switch'))
+    fireEvent.click(await screen.findByRole('switch'))
 
     expect(getModelPreset('p1', 'm1').effort).toBe('none')
     expect(requestGateway).not.toHaveBeenCalled()
@@ -82,7 +84,7 @@ describe('ModelEditSubmenu no-session guard', () => {
     $activeSessionId.set('sess1')
     renderSubmenu({ fastControl: { kind: 'param', on: false }, reasoning: false, requestGateway })
 
-    fireEvent.click(screen.getByRole('switch'))
+    fireEvent.click(await screen.findByRole('switch'))
 
     expect(requestGateway).toHaveBeenCalledWith('config.set', { key: 'fast', session_id: 'sess1', value: 'fast' })
   })

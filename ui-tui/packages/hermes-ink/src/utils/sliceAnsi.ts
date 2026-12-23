@@ -66,6 +66,11 @@ function computeSlice(str: string, start: number, end?: number): string {
   let include = false
 
   for (const token of tokens) {
+    // OSC controls have no printable width or paired style to restore.
+    if (token.type === 'control') {
+      continue
+    }
+
     const width = token.type === 'ansi' ? 0 : token.fullWidth ? 2 : stringWidth(token.value)
 
     if (end !== undefined && position >= end) {
