@@ -38,7 +38,10 @@
   },
   "overrides": {
     "serialize-javascript": "^7.0.5",
-    "uuid": "^14.0.0"
+    "uuid": "^14.0.0",
+    "@docusaurus/theme-mermaid@^3.10.2": {
+      "mermaid": "^11.17.2"
+    }
   },
   "browserslist": {
     "production": [
@@ -53,6 +56,6 @@
     ]
   },
   "engines": {
-    "node": ">=20.0"
+    "node": ">=22.19.0"
   }
 }

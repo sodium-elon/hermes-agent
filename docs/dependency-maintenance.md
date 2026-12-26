@@ -107,6 +107,23 @@ parser/plugin 8.77.0 and Vite 8.4.5 are admitted by their unchanged peers in thi
 npm root. Keep Photon SDK/patch migration and live DM/group verification outside
 this source-only maintenance job.
 
+## December 24, 2026 security maintenance
+
+The website now declares the already-accepted root Node requirement (22.19+),
+with a regression keeping those declarations in sync. This reconciles stale
+website metadata; it does not introduce another support-floor decision.
+
+Refresh vulnerable transitive packages within their existing parent ranges.
+Docusaurus theme-mermaid 3.10.2 declares Mermaid `>=11.6.0`, which also admits
+unreviewed major 13. Keep its parent-scoped override on the highest stable 11.x
+branch, currently `^11.17.2`, while the separate major Dependabot PR awaits human
+review. This is within the parent's declared range, not a peer override. Re-query
+11.x releases and the parent range daily; remove or revise it after the major
+migration is explicitly reviewed and verified. The website regression resolves
+Mermaid from the actual Docusaurus parent, not an unrelated hoisted package.
+Do not treat failed attempts, prior broad-gate passes, or source updates as a
+security-clean claim; retain alert/parent constraints separately.
+
 ## Isolated gates
 
 Start from authoritative remote main in a wrapper-local sibling worktree.
