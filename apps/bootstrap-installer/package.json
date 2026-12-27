@@ -1,7 +1,7 @@
 {
   "name": "@hermes/bootstrap-installer",
   "private": true,
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "Hermes Setup \u2014 signed installer that drives scripts/install.ps1 with a polished native UI.",
   "type": "module",
   "scripts": {
@@ -30,10 +30,10 @@
     "@vscode/codicons": "^0.0.45",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "katex": "^0.19.2",
+    "katex": "^0.19.3",
     "lucide-react": "^1.96.0",
     "nanostores": "^1.5.5",
-    "radix-ui": "^1.10.0",
+    "radix-ui": "^1.10.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwind-merge": "^3.7.3",
