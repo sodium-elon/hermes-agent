@@ -13,7 +13,13 @@ def clean_env(monkeypatch):
 
 
 @pytest.fixture
-def mock_mistral_module():
+def mock_mistral_module(monkeypatch):
+    def ensure_mock_sdk(feature, *, prompt):
+        assert feature == "tts.mistral"
+        assert prompt is False
+
+    # Keep SDK behavior mocked without triggering a real optional install.
+    monkeypatch.setattr("tools.lazy_deps.ensure", ensure_mock_sdk)
     mock_client = MagicMock()
     mock_client.__enter__ = MagicMock(return_value=mock_client)
     mock_client.__exit__ = MagicMock(return_value=False)

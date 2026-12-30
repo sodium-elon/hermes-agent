@@ -22,6 +22,9 @@ from hermes_cli.service_manager import (
 )
 
 
+pytestmark = pytest.mark.usefixtures("mapped_s6_owner")
+
+
 # ---------------------------------------------------------------------------
 # validate_profile_name
 # ---------------------------------------------------------------------------

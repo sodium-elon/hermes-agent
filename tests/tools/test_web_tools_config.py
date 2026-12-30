@@ -382,6 +382,18 @@ class TestBackendSelection:
 class TestParallelClientConfig:
     """Test suite for Parallel client initialization."""
 
+    @pytest.fixture(autouse=True)
+    def _parallel_distribution_metadata(self, monkeypatch):
+        # The fake SDK below needs matching distribution metadata too; otherwise
+        # the real lazy dependency check tries to install parallel-web.
+        from importlib import metadata
+
+        real_version = metadata.version
+        monkeypatch.setattr(
+            metadata, "version",
+            lambda name: "0.4.2" if name == "parallel-web" else real_version(name),
+        )
+
     def setup_method(self):
         import tools.web_tools
         tools.web_tools._parallel_client = None

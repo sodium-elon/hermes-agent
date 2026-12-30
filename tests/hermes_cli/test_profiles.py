@@ -559,10 +559,19 @@ class TestBackfillProfileEnvs:
 # TestDeleteProfile
 # ===================================================================
 
+@pytest.fixture
+def no_profile_backends():
+    """Filesystem-only deletion tests neither discover nor signal backends."""
+    with patch("hermes_cli.profiles._profile_bound_backend_pids", return_value=[]), \
+         patch("gateway.status.os.kill") as kill:
+        yield
+        kill.assert_not_called()
+
+
 class TestDeleteProfile:
     """Tests for delete_profile()."""
 
-    def test_removes_directory(self, profile_env):
+    def test_removes_directory(self, profile_env, no_profile_backends):
         profile_dir = create_profile("coder", no_alias=True)
         assert profile_dir.is_dir()
         # Mock gateway import to avoid real systemd/launchd interaction
@@ -578,7 +587,7 @@ class TestDeleteProfile:
         with pytest.raises(FileNotFoundError):
             delete_profile("nonexistent", yes=True)
 
-    def test_rmtree_failure_raises(self, profile_env):
+    def test_rmtree_failure_raises(self, profile_env, no_profile_backends):
         profile_dir = create_profile("coder", no_alias=True)
         set_active_profile("coder")
 
@@ -1840,7 +1849,7 @@ class TestEdgeCases:
         assert cloned_config["model"] == "cloned"
         assert (target_dir / ".env").read_text().strip() == "SECRET=yes"
 
-    def test_delete_clears_active_profile(self, profile_env):
+    def test_delete_clears_active_profile(self, profile_env, no_profile_backends):
         """Deleting the active profile resets active to default."""
         tmp_path = profile_env
         create_profile("coder", no_alias=True)

@@ -29,6 +29,13 @@ def _patch_daytona_imports(monkeypatch):
 
     import enum
 
+    def ensure_mock_sdk(feature, *, prompt):
+        assert feature == "terminal.daytona"
+        assert prompt is False
+
+    # This fixture supplies the SDK; it must not install a real cloud client.
+    monkeypatch.setattr("tools.lazy_deps.ensure", ensure_mock_sdk)
+
     class _SandboxState(str, enum.Enum):
         STARTED = "started"
         STOPPED = "stopped"

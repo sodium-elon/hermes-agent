@@ -129,8 +129,14 @@ def _run_switch(raw_input: str, **extra):
     with patch(
         "hermes_cli.model_switch.list_provider_models",
         side_effect=fake_list_provider_models,
-    ):
-        return switch_model(raw_input=raw_input, **defaults)
+    ), patch(
+        "hermes_cli.runtime_provider.resolve_runtime_provider",
+        return_value={"api_key": "test-opencode-key", "base_url": "https://opencode.ai/zen/go/v1"},
+    ) as runtime_resolver:
+        result = switch_model(raw_input=raw_input, **defaults)
+    runtime_resolver.assert_called_once()
+    assert runtime_resolver.call_args.kwargs["requested"] == "opencode-go"
+    return result
 
 
 def test_deepseek_v4_flash_stays_on_opencode_go():

@@ -68,9 +68,14 @@ def test_nested_category_skill_add_invalidates(tmp_path):
     # (guards against filesystems bumping the parent too).
     root = tmp_path / "skills"
     root_stat = root.stat()
+    category = root / "cat-a"
+    category_stat = category.stat()
     _write_skill(tmp_path, "cat-a", "skill-two")
     import os
-    os.utime(root, (root_stat.st_atime, root_stat.st_mtime))
+    # Model the category mtime transition explicitly; creating both skills in
+    # one filesystem clock tick need not advance the real directory mtime.
+    os.utime(category, ns=(category_stat.st_atime_ns, category_stat.st_mtime_ns + 1_000_000_000))
+    os.utime(root, ns=(root_stat.st_atime_ns, root_stat.st_mtime_ns))
 
     names = sorted(s["name"] for s in st._find_all_skills())
     assert names == ["skill-one", "skill-two"], (

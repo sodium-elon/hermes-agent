@@ -30,8 +30,17 @@ def _patched(func):
     """Decorator: force fetch_api_models / probe_api_models to simulate an
     unreachable /models endpoint, proving the catalog path is used."""
     def wrapper(*args, **kwargs):
+        from hermes_cli.models import provider_model_ids as real_catalog
+
+        def fixture_catalog(provider, *catalog_args, **catalog_kwargs):
+            # Keep the Zen example stable without requiring a downloaded catalog.
+            if provider in {"opencode", "opencode-zen"}:
+                return ["kimi-k2"]
+            return real_catalog(provider, *catalog_args, **catalog_kwargs)
+
         with patch("hermes_cli.models.fetch_api_models", return_value=None), \
-             patch("hermes_cli.models.probe_api_models", return_value=_UNREACHABLE_PROBE):
+             patch("hermes_cli.models.probe_api_models", return_value=_UNREACHABLE_PROBE), \
+             patch("hermes_cli.models.provider_model_ids", side_effect=fixture_catalog):
             return func(*args, **kwargs)
     wrapper.__name__ = func.__name__
     return wrapper

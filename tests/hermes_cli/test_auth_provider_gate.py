@@ -183,6 +183,15 @@ def test_provider_not_in_registry_but_in_models_dev(tmp_path, monkeypatch):
     hiding them from the desktop model picker even when their API key was
     set in .env.
     """
+    from agent.models_dev import ProviderInfo
+
+    monkeypatch.setattr(
+        "agent.models_dev.get_provider_info",
+        lambda provider: ProviderInfo(
+            id="openrouter", name="OpenRouter", env=("OPENROUTER_API_KEY",),
+            api="https://openrouter.ai/api/v1",
+        ) if provider == "openrouter" else None,
+    )
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test-key-12345678")
     monkeypatch.delenv("CLAUDE_CODE_OAUTH_TOKEN", raising=False)

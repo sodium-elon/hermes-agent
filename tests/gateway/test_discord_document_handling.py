@@ -6,6 +6,7 @@ to download, cache, and optionally inject text from non-image/audio files.
 """
 
 import os
+import socket
 import sys
 from datetime import datetime, timezone
 from types import SimpleNamespace
@@ -91,6 +92,13 @@ def _redirect_cache(tmp_path, monkeypatch):
     monkeypatch.setattr(
         "gateway.platforms.base.DOCUMENT_CACHE_DIR", tmp_path / "doc_cache"
     )
+    # Downloads are already fake; resolve only their fixture CDN offline while
+    # retaining the real SSRF check and all document-handling assertions.
+    def resolve_cdn(host, port, *args, **kwargs):
+        assert host == "cdn.discordapp.com", f"Unexpected fixture host: {host}"
+        return [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("93.184.216.34", port))]
+
+    monkeypatch.setattr("tools.url_safety.socket.getaddrinfo", resolve_cdn)
 
 
 @pytest.fixture

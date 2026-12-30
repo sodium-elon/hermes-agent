@@ -284,7 +284,8 @@ def _fake_popen_capture(captured):
     return _fake
 
 
-def test_run_prompt_preserves_real_home_when_profile_home_available(monkeypatch, tmp_path):
+@pytest.mark.parametrize("container", [False, True])
+def test_run_prompt_selects_home_when_profile_home_available(monkeypatch, tmp_path, container):
     hermes_home = tmp_path / "hermes"
     (hermes_home / "home").mkdir(parents=True)
     real_home = tmp_path / "real-home"
@@ -292,6 +293,7 @@ def test_run_prompt_preserves_real_home_when_profile_home_available(monkeypatch,
 
     monkeypatch.setenv("HOME", str(real_home))
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setattr("hermes_constants.is_container", lambda: container)
 
     captured = {}
     client = _make_home_client(tmp_path)
@@ -300,7 +302,8 @@ def test_run_prompt_preserves_real_home_when_profile_home_available(monkeypatch,
         with pytest.raises(RuntimeError, match="Could not start Copilot ACP command"):
             client._run_prompt("hello", timeout_seconds=1)
 
-    assert captured["kwargs"]["env"]["HOME"] == str(real_home)
+    expected_home = hermes_home / "home" if container else real_home
+    assert captured["kwargs"]["env"]["HOME"] == str(expected_home)
     assert captured["kwargs"]["env"]["HERMES_REAL_HOME"] == str(real_home)
 
 

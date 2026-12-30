@@ -10,6 +10,7 @@ Coverage:
 import json
 import os
 import asyncio
+import socket
 import pytest
 from unittest.mock import patch, MagicMock
 
@@ -206,7 +207,13 @@ class TestWebExtractTavily:
         from agent.web_search_registry import _reset_for_tests
         _reset_for_tests()
 
-    def test_extract_dispatches_to_tavily(self):
+    def test_extract_dispatches_to_tavily(self, monkeypatch):
+        # Exercise the real URL safety checks without depending on live DNS.
+        def public_example_dns(host, *args, **kwargs):
+            assert host == "example.com"
+            return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 443))]
+
+        monkeypatch.setattr("tools.url_safety.socket.getaddrinfo", public_example_dns)
         mock_response = MagicMock()
         mock_response.json.return_value = {
             "results": [{"url": "https://example.com", "raw_content": "Extracted content", "title": "Page"}]

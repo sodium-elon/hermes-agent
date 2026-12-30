@@ -381,7 +381,11 @@ class TestExtractCacheBustingConfig:
         assert first["honcho.user_peer_aliases"] == [("123", "eri")]
         assert parse_calls == [config_path]
 
+        previous_stat = config_path.stat()
         config_path.write_text("{\n  \"changed\": true\n}")
+        # Exercise an mtime change explicitly, even on coarse/fast filesystems.
+        import os
+        os.utime(config_path, ns=(previous_stat.st_atime_ns, previous_stat.st_mtime_ns + 1_000_000_000))
         third = GatewayRunner._extract_honcho_cache_busting_config()
 
         assert third == first

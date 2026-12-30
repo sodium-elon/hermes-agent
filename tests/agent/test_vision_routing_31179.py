@@ -25,6 +25,7 @@ The three fixes covered here:
 
 from __future__ import annotations
 
+import importlib
 import os
 import shutil
 import sys
@@ -156,6 +157,13 @@ model:
 """)
         monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test")
         _fresh_modules()
+        # Capability catalogs/cache availability evolve; this case is explicitly
+        # a known text-only main provider, not a live models.dev catalog test.
+        monkeypatch.setattr(
+            importlib.import_module("agent.image_routing"),
+            "_lookup_supports_vision",
+            lambda provider, model, config: False if provider == "deepseek" else None,
+        )
 
         from agent.auxiliary_client import resolve_vision_provider_client
         provider, client, _model = resolve_vision_provider_client(provider="auto")
@@ -244,6 +252,13 @@ model:
 """)
         monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test")
         _fresh_modules()
+        # Capability catalogs/cache availability evolve; this case is explicitly
+        # a known text-only main provider, not a live models.dev catalog test.
+        monkeypatch.setattr(
+            importlib.import_module("agent.image_routing"),
+            "_lookup_supports_vision",
+            lambda provider, model, config: False if provider == "deepseek" else None,
+        )
 
         from tools.vision_tools import check_vision_requirements
         assert check_vision_requirements() is False
@@ -259,6 +274,13 @@ model:
 """)
         monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test")
         _fresh_modules()
+        # Capability catalogs/cache availability evolve; this case is explicitly
+        # a known text-only main provider, not a live models.dev catalog test.
+        monkeypatch.setattr(
+            importlib.import_module("agent.image_routing"),
+            "_lookup_supports_vision",
+            lambda provider, model, config: False if provider == "deepseek" else None,
+        )
 
         import tools.browser_tool
         # Force the browser side to True so we exercise the vision-gating part.

@@ -6,6 +6,21 @@ import pytest
 
 
 @pytest.fixture
+def mapped_s6_owner(monkeypatch):
+    """Keep temporary s6 service trees owned by the unprivileged test user.
+
+    A developer namespace need not map the production container's UID/GID
+    10000. Use the real mapped identity for filesystem unit tests only; the
+    container integration tests still exercise the production ownership.
+    """
+    import os
+
+    if os.name == "posix":
+        monkeypatch.setattr("hermes_cli.service_manager._HERMES_UID", os.getuid())
+        monkeypatch.setattr("hermes_cli.service_manager._HERMES_GID", os.getgid())
+
+
+@pytest.fixture
 def all_assignees_spawnable(monkeypatch):
     """Pretend every assignee maps to a real Hermes profile.
 

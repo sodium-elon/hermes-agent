@@ -131,6 +131,7 @@ class TestPulseSocketReachable:
 class TestDetectAudioEnvironment:
     def test_clean_environment_is_available(self, monkeypatch):
         """No SSH, Docker, or WSL — should be available."""
+        monkeypatch.setattr("hermes_constants.is_container", lambda: False)
         monkeypatch.delenv("SSH_CLIENT", raising=False)
         monkeypatch.delenv("SSH_TTY", raising=False)
         monkeypatch.delenv("SSH_CONNECTION", raising=False)
@@ -419,6 +420,8 @@ class TestDetectAudioEnvironment:
         assert any("PULSE_SERVER" in w or "PIPEWIRE_REMOTE" in w for w in result["warnings"])
 
     def test_termux_api_microphone_allows_voice_without_sounddevice(self, monkeypatch):
+        # Model Android/Termux, not the test runner's container environment.
+        monkeypatch.setattr("hermes_constants.is_container", lambda: False)
         monkeypatch.setenv("TERMUX_VERSION", "0.118.3")
         monkeypatch.setenv("PREFIX", "/data/data/com.termux/files/usr")
         monkeypatch.delenv("SSH_CLIENT", raising=False)

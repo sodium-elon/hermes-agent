@@ -20,6 +20,9 @@ from hermes_cli.container_boot import (
 )
 
 
+pytestmark = pytest.mark.usefixtures("mapped_s6_owner")
+
+
 # ---------------------------------------------------------------------------
 # Fixtures + helpers
 # ---------------------------------------------------------------------------

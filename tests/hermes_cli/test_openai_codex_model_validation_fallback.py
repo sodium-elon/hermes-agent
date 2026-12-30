@@ -47,7 +47,10 @@ def test_switch_model_allows_openai_codex_model_missing_from_listing():
     with patch(
         "hermes_cli.models.provider_model_ids",
         return_value=["gpt-5.5", "gpt-5.4", "gpt-5.3-codex"],
-    ):
+    ), patch(
+        "hermes_cli.runtime_provider.resolve_runtime_provider",
+        return_value={"api_key": "test-codex-key", "base_url": "https://chatgpt.com/backend-api/codex"},
+    ) as runtime_resolver:
         result = switch_model(
             "gpt-5.3-codex-spark",
             current_provider="openai-codex",
@@ -57,6 +60,9 @@ def test_switch_model_allows_openai_codex_model_missing_from_listing():
             user_providers=None,
         )
 
+    runtime_resolver.assert_called_once_with(
+        requested="openai-codex", target_model="gpt-5.3-codex-spark",
+    )
     assert result.success is True
     assert result.new_model == "gpt-5.3-codex-spark"
     assert result.target_provider == "openai-codex"

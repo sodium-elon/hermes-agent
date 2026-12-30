@@ -9,11 +9,22 @@ Covers:
 from __future__ import annotations
 
 import json
+import socket
 from typing import Any, Dict, List
 
 import pytest
 
 from tests.tools.conftest import register_all_web_providers
+
+
+@pytest.fixture
+def public_example_dns(monkeypatch):
+    """Keep real SSRF validation, supplying only the test hostname's DNS data."""
+    def resolve(host, *args, **kwargs):
+        assert host == "example.com"
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 443))]
+
+    monkeypatch.setattr("tools.url_safety.socket.getaddrinfo", resolve)
 
 
 # ---------------------------------------------------------------------------
@@ -347,7 +358,7 @@ class TestDispatchersTriggerPluginDiscovery:
 
         return _restore
 
-    def test_web_extract_tool_runs_discovery_before_registry_lookup(self, monkeypatch):
+    def test_web_extract_tool_runs_discovery_before_registry_lookup(self, monkeypatch, public_example_dns):
         """``web_extract_tool`` must invoke ``_ensure_web_plugins_loaded()``
         before looking up the configured backend so the registry is
         populated even from cold-start subprocess contexts.
@@ -562,7 +573,7 @@ class TestDisabledPluginDiagnostic:
         })
         assert _disabled_web_plugin_for("exa") is None
 
-    def test_extract_tool_reports_disabled_plugin(self, monkeypatch):
+    def test_extract_tool_reports_disabled_plugin(self, monkeypatch, public_example_dns):
         import asyncio
 
         from tools import web_tools

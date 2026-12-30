@@ -352,6 +352,19 @@ class TestVisionDispatchLoopSafety:
     verify the event loop stays alive afterwards — the exact scenario
     from issue #2104."""
 
+    @pytest.fixture(autouse=True)
+    def public_fixture_dns(self, monkeypatch):
+        # Image downloads are already fake. Supply only their public DNS data
+        # so the real image-source resolver and SSRF guard can run offline.
+        import socket
+
+        def resolve(host, port, *args, **kwargs):
+            assert host == "example.com"
+            return [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP,
+                     "", ("93.184.216.34", port))]
+
+        monkeypatch.setattr("tools.url_safety.socket.getaddrinfo", resolve)
+
     def test_vision_dispatch_keeps_loop_alive(self, tmp_path):
         """After dispatching vision_analyze via the registry, the event
         loop must remain open so cached async clients don't crash on GC."""

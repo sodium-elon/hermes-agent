@@ -65,5 +65,16 @@ def disable_lazy_stt_install():
     Opt in at module scope with
     ``pytestmark = pytest.mark.usefixtures("disable_lazy_stt_install")``.
     """
-    with patch("tools.transcription_tools._try_lazy_install_stt", return_value=False):
+    from tools.lazy_deps import ensure as real_ensure
+
+    def ensure_stt_fixture_dependency(feature, *, prompt=True):
+        # Mistral call-site tests supply a fake SDK, like the existing
+        # faster-whisper fixtures. Never install a real SDK for those tests.
+        if feature == "stt.mistral":
+            assert prompt is False
+            return None
+        return real_ensure(feature, prompt=prompt)
+
+    with patch("tools.transcription_tools._try_lazy_install_stt", return_value=False), \
+         patch("tools.lazy_deps.ensure", side_effect=ensure_stt_fixture_dependency):
         yield
